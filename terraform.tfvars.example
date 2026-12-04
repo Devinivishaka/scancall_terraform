@@ -8,10 +8,13 @@ aws_region   = "eu-west-1"  # Ireland — matches your AWS account
 environment  = "prod"
 project_name = "scancall"
 
-# ---- Networking ----
-vpc_cidr           = "10.0.0.0/16"
+# ---- Networking (Non-overlapping with SoftKey's 10.0.0.0/16 VPC) ----
+vpc_cidr                  = "10.20.0.0/16"
+public_subnet_cidrs       = ["10.20.1.0/24", "10.20.2.0/24"]
+private_app_subnet_cidrs  = ["10.20.10.0/24", "10.20.11.0/24"]
+private_data_subnet_cidrs = ["10.20.20.0/24", "10.20.21.0/24"]
 # false = redundant Dual NAT Gateways across AZ1 and AZ2 for Production High Availability
-single_nat_gateway = false
+single_nat_gateway        = false
 
 # ---- Database ----
 db_name            = "scancall_database"

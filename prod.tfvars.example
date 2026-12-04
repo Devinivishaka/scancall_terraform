@@ -16,7 +16,8 @@ environment  = "prod"
 project_name = "scancall"   # Strictly enforced 'scancall-' prefix for isolation from SoftKey
 
 # ---- Networking (Isolated Dedicated VPC) ----
-# Confirm with Abinayan that this CIDR does not overlap with SoftKey's VPC CIDR!
+# 10.0.0.0/16 is already used by SoftKey in production — ScanCall prod uses 10.20.0.0/16.
+# Confirm with Abinayan that 10.20.0.0/16 has no other conflicts.
 vpc_cidr                  = "10.20.0.0/16"
 public_subnet_cidrs       = ["10.20.1.0/24", "10.20.2.0/24"]
 private_app_subnet_cidrs  = ["10.20.10.0/24", "10.20.11.0/24"]

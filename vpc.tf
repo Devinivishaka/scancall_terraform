@@ -7,6 +7,21 @@ resource "aws_vpc" "main" {
   tags = {
     Name = "${var.project_name}-vpc-${var.environment}"
   }
+
+  lifecycle {
+    precondition {
+      condition     = !local.is_prod || var.vpc_cidr != "10.0.0.0/16"
+      error_message = "Production VPC CIDR cannot be 10.0.0.0/16 because SoftKey uses 10.0.0.0/16 in the production AWS account. Use a non-overlapping CIDR such as 10.20.0.0/16."
+    }
+
+    precondition {
+      condition = !local.is_prod || alltrue([
+        for cidr in concat(var.public_subnet_cidrs, var.private_app_subnet_cidrs, var.private_data_subnet_cidrs) :
+        !startswith(cidr, "10.0.")
+      ])
+      error_message = "Production subnet CIDRs cannot be in 10.0.0.0/16 (used by SoftKey). Set public_subnet_cidrs, private_app_subnet_cidrs, and private_data_subnet_cidrs inside your non-overlapping prod VPC CIDR (e.g. 10.20.x.0/24)."
+    }
+  }
 }
 
 # Internet Gateway
