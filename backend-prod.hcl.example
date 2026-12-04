@@ -1,0 +1,15 @@
+# ==============================================================================
+# ScanCall — Isolated Production Terraform Remote Backend Config
+# ==============================================================================
+# Copy to backend-prod.hcl (gitignored) and uncomment the `backend "s3" {}` block
+# in main.tf (with empty body) before running:
+#   terraform init -reconfigure -backend-config=backend-prod.hcl
+#
+# All state resources strictly use the 'scancall-' prefix so SoftKey is untouched.
+# ==============================================================================
+
+bucket         = "scancall-terraform-state-prod-<PROD_ACCOUNT_ID>"
+key            = "scancall/prod/terraform.tfstate"
+region         = "eu-west-1"
+dynamodb_table = "scancall-terraform-locks-prod"
+encrypt        = true

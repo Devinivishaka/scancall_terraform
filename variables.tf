@@ -5,20 +5,25 @@ variable "aws_region" {
 }
 
 variable "environment" {
-  description = "Environment identifier: dev, staging, or prod"
+  description = "Environment identifier: dev, qa, staging, or prod"
   type        = string
   default     = "prod"
 
   validation {
-    condition     = contains(["dev", "staging", "prod"], var.environment)
-    error_message = "environment must be one of: dev, staging, prod"
+    condition     = contains(["dev", "qa", "staging", "prod"], var.environment)
+    error_message = "environment must be one of: dev, qa, staging, prod"
   }
 }
 
 variable "project_name" {
-  description = "Name prefix for all resources (keep short — max 12 chars)"
+  description = "Name prefix for all ScanCall resources (must start with 'scancall', max 12 chars)"
   type        = string
   default     = "scancall"
+
+  validation {
+    condition     = startswith(var.project_name, "scancall") && length(var.project_name) <= 12
+    error_message = "project_name must start with 'scancall' and be at most 12 characters to guarantee isolation from SoftKey."
+  }
 }
 
 # --- VPC ---
@@ -73,9 +78,21 @@ variable "db_master_password" {
 }
 
 variable "db_instance_class" {
-  description = "RDS instance class (e.g. db.t4g.micro, db.t4g.small, db.t3.medium)"
+  description = "Optional RDS instance class override (e.g. db.t4g.micro, db.t4g.small, db.t3.medium). Leave empty to auto-select per environment."
   type        = string
-  default     = "db.t4g.micro"
+  default     = ""
+}
+
+variable "db_multi_az" {
+  description = "Enable Multi-AZ standby for RDS PostgreSQL (recommended true for enterprise HA prod)"
+  type        = bool
+  default     = false
+}
+
+variable "spring_jpa_ddl_auto" {
+  description = "Optional override for SPRING_JPA_DDL_AUTO (e.g. 'update' for initial schema bootstrap, 'validate' for steady-state prod). Leave empty for env default."
+  type        = string
+  default     = ""
 }
 
 # --- SSH Key & Compute (LiveKit EC2) ---
@@ -90,6 +107,12 @@ variable "livekit_instance_type" {
   description = "Optional EC2 instance type for LiveKit (e.g. t3.small, t3.medium, t3.large). If empty, auto-selected per environment."
   type        = string
   default     = ""
+}
+
+variable "livekit_ssh_allowed_cidrs" {
+  description = "CIDR blocks allowed SSH (port 22) access to the LiveKit EC2 instance. Restrict to admin/office IPs in production."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }
 
 # --- Domain & SSL ---

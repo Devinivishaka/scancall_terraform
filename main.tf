@@ -20,11 +20,13 @@ terraform {
     }
   }
 
-  # Uncomment and configure to use an S3 remote backend for shared state
+  # Uncomment and configure to use an S3 remote backend for isolated per-env state
+  # IMPORTANT: Do NOT share local terraform.tfstate between dev and prod!
+  # Initialize prod with: terraform init -reconfigure -backend-config=backend-prod.hcl
   # backend "s3" {
-  #   bucket         = "scancall-terraform-state-<YOUR_ACCOUNT_ID>"
-  #   key            = "scancall/<ENV>/terraform.tfstate"
-  #   region         = "ap-south-1"
+  #   bucket         = "scancall-terraform-state-<PROD_ACCOUNT_ID>"
+  #   key            = "scancall/prod/terraform.tfstate"
+  #   region         = "eu-west-1"
   #   dynamodb_table = "scancall-terraform-locks"
   #   encrypt        = true
   # }
@@ -55,12 +57,14 @@ locals {
   service_names = ["api-gateway", "core-service", "call-service"]
 
   is_dev     = var.environment == "dev"
+  is_qa      = var.environment == "qa"
   is_staging = var.environment == "staging"
   is_prod    = var.environment == "prod"
 
   # ECS desired task counts per environment
   desired_count = {
     dev     = 1
+    qa      = 1
     staging = 1
     prod    = 2
   }
@@ -68,6 +72,7 @@ locals {
   # ECS CPU per environment (256 = 0.25 vCPU, 512 = 0.5 vCPU, 1024 = 1 vCPU)
   ecs_cpu = {
     dev     = { api_gateway = 256, core_service = 512, call_service = 512 }
+    qa      = { api_gateway = 256, core_service = 512, call_service = 512 }
     staging = { api_gateway = 256, core_service = 512, call_service = 512 }
     prod    = { api_gateway = 512, core_service = 1024, call_service = 1024 }
   }
@@ -75,6 +80,7 @@ locals {
   # ECS Memory per environment (MB)
   ecs_memory = {
     dev     = { api_gateway = 512, core_service = 1024, call_service = 1024 }
+    qa      = { api_gateway = 512, core_service = 1024, call_service = 1024 }
     staging = { api_gateway = 512, core_service = 1024, call_service = 1024 }
     prod    = { api_gateway = 1024, core_service = 2048, call_service = 2048 }
   }
@@ -82,6 +88,7 @@ locals {
   # Standard RDS instance class per environment
   rds_instance_class = {
     dev     = "db.t4g.micro"
+    qa      = "db.t4g.micro"
     staging = "db.t4g.small"
     prod    = "db.t3.medium"
   }
@@ -89,6 +96,7 @@ locals {
   # LiveKit EC2 instance type per environment
   livekit_instance_type = {
     dev     = "t3.small"
+    qa      = "t3.small"
     staging = "t3.medium"
     prod    = "t3.large"
   }

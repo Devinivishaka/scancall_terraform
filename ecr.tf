@@ -1,19 +1,29 @@
 # ECR Repositories — one per microservice
-# NOTE: ECR repos are global (not per-environment) so images are shared.
-# The environment tag distinguishes them logically. For true isolation, add
-# "${var.environment}" suffix to the name and update build scripts accordingly.
+# Production strictly uses the 'scancall-' prefix (scancall-<service>-prod)
+# for complete isolation alongside SoftKey in the production AWS account.
+# Non-prod preserves legacy naming (scancall/<service> for dev, scancall/<service>-<env> for qa/staging).
+locals {
+  ecr_repo_names = {
+    for svc in local.service_names : svc => (
+      local.is_prod ? "${var.project_name}-${svc}-${var.environment}" : (
+        local.is_dev ? "${var.project_name}/${svc}" : "${var.project_name}/${svc}-${var.environment}"
+      )
+    )
+  }
+}
+
 resource "aws_ecr_repository" "services" {
   for_each             = toset(local.service_names)
-  name                 = "${var.project_name}/${each.key}"
+  name                 = local.ecr_repo_names[each.key]
   image_tag_mutability = "MUTABLE"
-  force_delete         = true
+  force_delete         = !local.is_prod
 
   image_scanning_configuration {
     scan_on_push = true
   }
 
   tags = {
-    Name    = "${var.project_name}/${each.key}"
+    Name    = local.ecr_repo_names[each.key]
     Service = each.key
   }
 }

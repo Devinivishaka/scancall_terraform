@@ -56,12 +56,12 @@ output "livekit_wss_url" {
 
 output "livekit_ssh_command" {
   description = "SSH command to access the LiveKit EC2 VM"
-  value       = "ssh -i terraform/scancall-livekit-key.pem ubuntu@${aws_eip.livekit.public_ip}"
+  value       = "ssh -i terraform/${var.project_name}-livekit-key-${var.environment}.pem ubuntu@${aws_eip.livekit.public_ip}"
 }
 
 output "livekit_private_key_file" {
   description = "Path to the generated SSH private key file (auto-generated only)"
-  value       = var.ssh_public_key == "" ? "${path.module}/scancall-livekit-key.pem" : "User-supplied key — no file saved"
+  value       = var.ssh_public_key == "" ? "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem" : "User-supplied key — no file saved"
   sensitive   = true
 }
 

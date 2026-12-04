@@ -113,6 +113,10 @@ resource "aws_iam_role" "ecs_execution_role" {
       Principal = { Service = "ecs-tasks.amazonaws.com" }
     }]
   })
+
+  tags = {
+    Name = "${var.project_name}-ecs-exec-${var.environment}"
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_execution_standard" {
@@ -136,6 +140,10 @@ resource "aws_iam_policy" "ecs_secrets_policy" {
       ]
     }]
   })
+
+  tags = {
+    Name = "${var.project_name}-ecs-secrets-${var.environment}"
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_secrets_attach" {
@@ -157,6 +165,10 @@ resource "aws_iam_role" "ecs_task_role" {
       Principal = { Service = "ecs-tasks.amazonaws.com" }
     }]
   })
+
+  tags = {
+    Name = "${var.project_name}-ecs-task-${var.environment}"
+  }
 }
 
 # Allow containers to send emails via SES
@@ -172,6 +184,10 @@ resource "aws_iam_policy" "ecs_task_policy" {
       Resource = "*"
     }]
   })
+
+  tags = {
+    Name = "${var.project_name}-ecs-task-policy-${var.environment}"
+  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_attach" {

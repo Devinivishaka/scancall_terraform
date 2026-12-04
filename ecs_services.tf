@@ -117,7 +117,7 @@ resource "aws_ecs_task_definition" "core_service" {
         { name = "SERVER_PORT",               value = "8080" },
         { name = "SPRING_DATASOURCE_URL",     value = "jdbc:postgresql://${aws_db_instance.postgres.endpoint}/${var.db_name}" },
         { name = "SPRING_DATASOURCE_USERNAME", value = var.db_master_username },
-        { name = "SPRING_JPA_DDL_AUTO",       value = var.environment == "prod" ? "validate" : "update" },
+        { name = "SPRING_JPA_DDL_AUTO",       value = var.spring_jpa_ddl_auto != "" ? var.spring_jpa_ddl_auto : (local.is_prod ? "validate" : "update") },
         { name = "CALL_SERVICE_URL",          value = "http://call-service.${aws_service_discovery_private_dns_namespace.internal.name}:8081" },
         { name = "APP_BASE_URL",              value = var.domain_name != "" ? "https://${var.domain_name}" : "http://${aws_lb.main.dns_name}" },
         { name = "WEBSOCKET_URL",             value = var.domain_name != "" ? "wss://${var.domain_name}/ws" : "ws://${aws_lb.main.dns_name}/ws" },
@@ -130,7 +130,9 @@ resource "aws_ecs_task_definition" "core_service" {
         { name = "MAIL_FROM",                 value = var.mail_from },
         { name = "MAIL_FROM_NAME",            value = var.mail_from_name },
         { name = "RELAY_API_URL",             value = var.relay_api_url },
-        { name = "SMS_API_URL",               value = var.sms_api_url }
+        { name = "SMS_API_URL",               value = var.sms_api_url },
+        { name = "OTP_SHOW_IN_RESPONSE",      value = local.is_prod ? "false" : "true" },
+        { name = "COOKIE_SECURE",             value = var.certificate_arn != "" ? "true" : "false" }
       ]
 
       secrets = [

@@ -29,10 +29,11 @@ resource "random_password" "livekit_api_secret" {
 }
 
 # Database Secrets Manager Secret
+# Production uses strict 'scancall-' prefix and 30-day recovery window
 resource "aws_secretsmanager_secret" "db_credentials" {
-  name                    = "${var.project_name}/db-credentials-${var.environment}"
-  description             = "Database master credentials for Aurora PostgreSQL"
-  recovery_window_in_days = 0
+  name                    = local.is_prod ? "${var.project_name}-db-credentials-${var.environment}" : "${var.project_name}/db-credentials-${var.environment}"
+  description             = "Database master credentials for ScanCall RDS PostgreSQL (${var.environment})"
+  recovery_window_in_days = local.is_prod ? 30 : 0
 
   tags = {
     Name = "${var.project_name}-db-credentials-${var.environment}"
@@ -57,10 +58,11 @@ resource "aws_secretsmanager_secret_version" "db_credentials" {
 }
 
 # Application Secrets Manager Secret
+# Production uses strict 'scancall-' prefix and 30-day recovery window
 resource "aws_secretsmanager_secret" "app_secrets" {
-  name                    = "${var.project_name}/app-secrets-${var.environment}"
-  description             = "Application secrets for ScanCall backend services"
-  recovery_window_in_days = 0
+  name                    = local.is_prod ? "${var.project_name}-app-secrets-${var.environment}" : "${var.project_name}/app-secrets-${var.environment}"
+  description             = "Application secrets for ScanCall backend services (${var.environment})"
+  recovery_window_in_days = local.is_prod ? 30 : 0
 
   tags = {
     Name = "${var.project_name}-app-secrets-${var.environment}"

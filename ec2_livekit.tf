@@ -5,11 +5,11 @@ resource "tls_private_key" "ec2" {
   rsa_bits  = 4096
 }
 
-# Save the generated private key locally as a .pem file
+# Save the generated private key locally as an environment-scoped .pem file
 resource "local_sensitive_file" "private_key" {
   count           = var.ssh_public_key == "" ? 1 : 0
   content         = tls_private_key.ec2[0].private_key_pem
-  filename        = "${path.module}/scancall-livekit-key.pem"
+  filename        = "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem"
   file_permission = "0600"
 }
 

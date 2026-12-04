@@ -58,19 +58,23 @@ resource "aws_lb_target_group" "api_gateway" {
 
 # ---------------------------------------------------------------------------
 # HTTP Listener (Port 80)
-# Default action: forwards directly to API Gateway target group (matches dev)
-# Can optionally be set to redirect to HTTPS:443 via var.redirect_http_to_https
+# Redirects to HTTPS:443 ONLY when BOTH redirect_http_to_https=true AND certificate_arn is set,
+# preventing a broken redirect to a non-existent HTTPS listener.
 # ---------------------------------------------------------------------------
+locals {
+  enable_https_redirect = var.redirect_http_to_https && var.certificate_arn != ""
+}
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.main.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
-    type = var.redirect_http_to_https ? "redirect" : "forward"
+    type = local.enable_https_redirect ? "redirect" : "forward"
 
     dynamic "redirect" {
-      for_each = var.redirect_http_to_https ? [1] : []
+      for_each = local.enable_https_redirect ? [1] : []
       content {
         port        = "443"
         protocol    = "HTTPS"
@@ -78,7 +82,7 @@ resource "aws_lb_listener" "http" {
       }
     }
 
-    target_group_arn = var.redirect_http_to_https ? null : aws_lb_target_group.api_gateway.arn
+    target_group_arn = local.enable_https_redirect ? null : aws_lb_target_group.api_gateway.arn
   }
 }
 

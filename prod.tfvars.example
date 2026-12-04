@@ -1,0 +1,73 @@
+# ==============================================================================
+# ScanCall — Isolated Production Environment Terraform Variables
+# ==============================================================================
+# Copy this file to prod.tfvars (gitignored) and fill in confirmed production values.
+# NEVER apply prod against the local dev terraform.tfstate!
+# Always use an isolated Terraform workspace (`terraform workspace new prod`)
+# or an S3 remote backend (`terraform init -reconfigure -backend-config=backend-prod.hcl`).
+#
+# Usage:
+#   terraform plan  -var-file=prod.tfvars
+#   terraform apply -var-file=prod.tfvars
+# ==============================================================================
+
+aws_region   = "eu-west-1"  # Confirm target region with Abinayan
+environment  = "prod"
+project_name = "scancall"   # Strictly enforced 'scancall-' prefix for isolation from SoftKey
+
+# ---- Networking (Isolated Dedicated VPC) ----
+# Confirm with Abinayan that this CIDR does not overlap with SoftKey's VPC CIDR!
+vpc_cidr                  = "10.20.0.0/16"
+public_subnet_cidrs       = ["10.20.1.0/24", "10.20.2.0/24"]
+private_app_subnet_cidrs  = ["10.20.10.0/24", "10.20.11.0/24"]
+private_data_subnet_cidrs = ["10.20.20.0/24", "10.20.21.0/24"]
+single_nat_gateway        = false # Dual NAT Gateways across AZ1 & AZ2 for Production HA
+
+# ---- Database ----
+db_name            = "scancall_database"
+db_master_username = "scancalladmin"
+# Leave db_instance_class empty to use prod default (db.t3.medium), or set explicitly:
+db_instance_class  = "db.t3.medium"
+db_multi_az        = false # Set true if Multi-AZ RDS standby is approved
+
+# Initial schema bootstrap:
+# Set to "update" ONLY for the very first empty DB startup, then switch to "validate"!
+spring_jpa_ddl_auto = "update"
+
+# ---- SSH Key & Compute (LiveKit EC2) ----
+# Leave empty to auto-generate scancall-livekit-key-prod.pem, or paste an existing public key
+ssh_public_key            = ""
+# Restrict SSH (port 22) to trusted admin/office CIDR(s) before production launch:
+livekit_ssh_allowed_cidrs = ["0.0.0.0/0"] # TODO: Replace with ["<ADMIN_IP>/32"]
+# livekit_instance_type   = "t3.large"    # Default for prod
+
+# ---- Domain & SSL ----
+# IMPORTANT: Do NOT set redirect_http_to_https = true until certificate_arn is provided
+# (alb.tf now guards against broken redirects, but provide ACM ARN for HTTPS!)
+domain_name            = "" # e.g. "api.scancall.com"
+certificate_arn        = "" # e.g. "arn:aws:acm:eu-west-1:<PROD_ACCOUNT_ID>:certificate/..."
+redirect_http_to_https = true
+
+# ---- LiveKit WebRTC ----
+# livekit_url = "wss://media.scancall.com"
+
+# ---- Production Frontend URLs & CORS (REPLACE before apply!) ----
+cors_allowed_origins     = "https://app.scancall.com,https://admin.scancall.com,https://superadmin.scancall.com"
+admin_frontend_url       = "https://admin.scancall.com"
+frontend_url             = "https://app.scancall.com"
+super_admin_frontend_url = "https://superadmin.scancall.com"
+
+# ---- Application Secrets ----
+# Leave commented to auto-generate random secrets and populate external keys directly in
+# AWS Secrets Manager (scancall-app-secrets-prod & scancall-db-credentials-prod).
+# Do NOT commit production secrets to Git.
+# service_account_path = ""
+# apns_auth_key        = ""
+# apns_team_id         = ""
+# apns_key_id          = ""
+# apns_bundle_id       = "com.protonest.scancall"
+# apns_host            = "https://api.push.apple.com"
+# app_aws_access_key   = ""
+# app_aws_secret_key   = ""
+# sms_api_key          = ""
+# relay_api_key        = ""
