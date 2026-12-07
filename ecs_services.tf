@@ -64,8 +64,8 @@ resource "aws_ecs_service" "api_gateway" {
   desired_count   = local.desired_count[var.environment]
   launch_type     = "FARGATE"
 
-  # Allow Terraform to update the service without waiting for tasks to drain
-  deployment_minimum_healthy_percent = 50
+  # Zero-downtime rolling deploy in prod (starts new task before stopping old one)
+  deployment_minimum_healthy_percent = local.is_prod ? 100 : 50
   deployment_maximum_percent         = 200
 
   network_configuration {
@@ -176,7 +176,7 @@ resource "aws_ecs_service" "core_service" {
   desired_count   = local.desired_count[var.environment]
   launch_type     = "FARGATE"
 
-  deployment_minimum_healthy_percent = 50
+  deployment_minimum_healthy_percent = local.is_prod ? 100 : 50
   deployment_maximum_percent         = 200
 
   network_configuration {
@@ -281,7 +281,7 @@ resource "aws_ecs_service" "call_service" {
   desired_count   = local.desired_count[var.environment]
   launch_type     = "FARGATE"
 
-  deployment_minimum_healthy_percent = 50
+  deployment_minimum_healthy_percent = local.is_prod ? 100 : 50
   deployment_maximum_percent         = 200
 
   network_configuration {

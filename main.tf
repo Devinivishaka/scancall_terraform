@@ -66,7 +66,7 @@ locals {
     dev     = 1
     qa      = 1
     staging = 1
-    prod    = 2
+    prod    = 1
   }
 
   # ECS CPU per environment (256 = 0.25 vCPU, 512 = 0.5 vCPU, 1024 = 1 vCPU)
@@ -98,6 +98,6 @@ locals {
     dev     = "t3.small"
     qa      = "t3.small"
     staging = "t3.medium"
-    prod    = "t3.large"
+    prod    = "t3.medium"
   }
 }

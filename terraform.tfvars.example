@@ -27,7 +27,7 @@ db_instance_class  = "db.t3.medium" # prod default (dev: db.t4g.micro, staging: 
 # Leave empty to auto-generate a .pem file in terraform/
 # Or paste your public key: ssh_public_key = "ssh-rsa AAAA..."
 ssh_public_key        = ""
-# livekit_instance_type = "t3.small" # Optional: override default instance type (prod defaults to t3.large)
+livekit_instance_type = "t3.medium" # 2 vCPU / 4 GiB RAM (prod default; upgrade to c6i.large if sustained load grows)
 
 # ---- Domain & SSL ----
 # Set to your production domain and ACM certificate

@@ -40,7 +40,7 @@ spring_jpa_ddl_auto = "update"
 ssh_public_key            = ""
 # Restrict SSH (port 22) to trusted admin/office CIDR(s) before production launch:
 livekit_ssh_allowed_cidrs = ["0.0.0.0/0"] # TODO: Replace with ["<ADMIN_IP>/32"]
-# livekit_instance_type   = "t3.large"    # Default for prod
+livekit_instance_type     = "t3.medium"   # 2 vCPU / 4 GiB RAM (upgrade to c6i.large for dedicated CPU if needed)
 
 # ---- Domain & SSL ----
 # IMPORTANT: Do NOT set redirect_http_to_https = true until certificate_arn is provided
