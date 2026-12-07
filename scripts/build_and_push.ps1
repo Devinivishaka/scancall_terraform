@@ -13,7 +13,7 @@
 
 [CmdletBinding()]
 param (
-    [string]$Region = "eu-west-1",
+    [string]$Region = "eu-west-2",
     [string]$Environment = "prod",
     [string]$ExpectedAccountId = "",
     [switch]$RedeployECS = $true

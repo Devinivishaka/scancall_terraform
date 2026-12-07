@@ -4,7 +4,7 @@
 # Copy this file to terraform.tfvars and fill in your values.
 # DO NOT commit terraform.tfvars to version control.
 
-aws_region   = "eu-west-1"  # Ireland — matches your AWS account
+aws_region   = "eu-west-2"  # London — production deployment region (dev/qa use eu-west-1)
 environment  = "prod"
 project_name = "scancall"
 
@@ -13,8 +13,8 @@ vpc_cidr                  = "10.20.0.0/16"
 public_subnet_cidrs       = ["10.20.1.0/24", "10.20.2.0/24"]
 private_app_subnet_cidrs  = ["10.20.10.0/24", "10.20.11.0/24"]
 private_data_subnet_cidrs = ["10.20.20.0/24", "10.20.21.0/24"]
-# false = redundant Dual NAT Gateways across AZ1 and AZ2 for Production High Availability
-single_nat_gateway        = false
+# true = Single NAT Gateway (1 NAT EIP + 1 LiveKit EIP = 2 Elastic IPs total)
+single_nat_gateway        = true
 
 # ---- Database ----
 db_name            = "scancall_database"
@@ -32,7 +32,7 @@ ssh_public_key        = ""
 # ---- Domain & SSL ----
 # Set to your production domain and ACM certificate
 domain_name            = ""
-certificate_arn        = "" # Paste ACM cert ARN (e.g. "arn:aws:acm:eu-west-1:...:certificate/...")
+certificate_arn        = "" # Paste ACM cert ARN (e.g. "arn:aws:acm:eu-west-2:...:certificate/...")
 redirect_http_to_https = true # Enforce HTTPS redirection in production
 
 # ---- LiveKit WebRTC ----

@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "The AWS region to deploy resources into"
   type        = string
-  default     = "eu-west-1" # Ireland — matches existing AWS account
+  default     = "eu-west-2" # London — production deployment region (dev/qa use eu-west-1)
 }
 
 variable "environment" {

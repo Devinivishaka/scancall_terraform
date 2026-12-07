@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-REGION="${AWS_REGION:-eu-west-1}"
 ENVIRONMENT="${ENV:-prod}"
+if [ -n "${AWS_REGION:-}" ]; then
+  REGION="${AWS_REGION}"
+elif [ "${ENVIRONMENT}" == "prod" ]; then
+  REGION="eu-west-2"
+else
+  REGION="eu-west-1"
+fi
 REDEPLOY="${REDEPLOY:-true}"
 
 echo "=========================================================="

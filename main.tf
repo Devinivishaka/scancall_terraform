@@ -24,10 +24,10 @@ terraform {
   # IMPORTANT: Do NOT share local terraform.tfstate between dev and prod!
   # Initialize prod with: terraform init -reconfigure -backend-config=backend-prod.hcl
   # backend "s3" {
-  #   bucket         = "scancall-terraform-state-<PROD_ACCOUNT_ID>"
+  #   bucket         = "scancall-terraform-state-prod-<PROD_ACCOUNT_ID>"
   #   key            = "scancall/prod/terraform.tfstate"
-  #   region         = "eu-west-1"
-  #   dynamodb_table = "scancall-terraform-locks"
+  #   region         = "eu-west-2"
+  #   dynamodb_table = "scancall-terraform-locks-prod"
   #   encrypt        = true
   # }
 }

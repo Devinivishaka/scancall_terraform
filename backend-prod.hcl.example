@@ -10,6 +10,6 @@
 
 bucket         = "scancall-terraform-state-prod-<PROD_ACCOUNT_ID>"
 key            = "scancall/prod/terraform.tfstate"
-region         = "eu-west-1"
+region         = "eu-west-2"
 dynamodb_table = "scancall-terraform-locks-prod"
 encrypt        = true
