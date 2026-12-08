@@ -1,20 +1,20 @@
-# Generate SSH Key Pair only if neither existing_key_pair_name nor ssh_public_key is supplied
+# Generate SSH Key Pair only if LiveKit EC2 is Terraform-managed and neither key var is supplied
 resource "tls_private_key" "ec2" {
-  count     = var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
+  count     = var.create_livekit_ec2 && var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
   algorithm = "RSA"
   rsa_bits  = 4096
 }
 
 # Save the generated private key locally as an environment-scoped .pem file
 resource "local_sensitive_file" "private_key" {
-  count           = var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
+  count           = var.create_livekit_ec2 && var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
   content         = tls_private_key.ec2[0].private_key_pem
   filename        = "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem"
   file_permission = "0600"
 }
 
 resource "aws_key_pair" "livekit" {
-  count      = var.existing_key_pair_name == "" ? 1 : 0
+  count      = var.create_livekit_ec2 && var.existing_key_pair_name == "" ? 1 : 0
   key_name   = "${var.project_name}-livekit-key-${var.environment}"
   public_key = var.ssh_public_key != "" ? var.ssh_public_key : tls_private_key.ec2[0].public_key_openssh
 
@@ -48,6 +48,7 @@ data "aws_ami" "ubuntu" {
 # LiveKit EC2 VM — Public Subnet AZ1
 # ---------------------------------------------------------------------------
 resource "aws_instance" "livekit" {
+  count                       = var.create_livekit_ec2 ? 1 : 0
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = var.livekit_instance_type != "" ? var.livekit_instance_type : local.livekit_instance_type[var.environment]
   subnet_id                   = aws_subnet.public[0].id
@@ -86,6 +87,7 @@ resource "aws_eip" "livekit" {
 
 # Decoupled association ensures the Elastic IP is never recreated even if the EC2 VM is replaced
 resource "aws_eip_association" "livekit" {
-  instance_id   = aws_instance.livekit.id
+  count         = var.create_livekit_ec2 ? 1 : 0
+  instance_id   = aws_instance.livekit[0].id
   allocation_id = aws_eip.livekit.id
 }

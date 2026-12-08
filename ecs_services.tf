@@ -22,8 +22,8 @@ resource "aws_ecs_task_definition" "api_gateway" {
 
       environment = [
         { name = "SERVER_PORT",          value = "8000" },
-        { name = "CORE_SERVICE_URL",     value = "http://core-service.${aws_service_discovery_private_dns_namespace.internal.name}:8080" },
-        { name = "CALLING_SERVICE_URL",  value = "http://call-service.${aws_service_discovery_private_dns_namespace.internal.name}:8081" },
+        { name = "CORE_SERVICE_URL",     value = "http://core-service.${local.service_discovery_namespace}:8080" },
+        { name = "CALLING_SERVICE_URL",  value = "http://call-service.${local.service_discovery_namespace}:8081" },
         { name = "CORS_ALLOWED_ORIGINS", value = var.cors_allowed_origins }
       ]
 
@@ -118,7 +118,7 @@ resource "aws_ecs_task_definition" "core_service" {
         { name = "SPRING_DATASOURCE_URL",     value = "jdbc:postgresql://${aws_db_instance.postgres.endpoint}/${var.db_name}" },
         { name = "SPRING_DATASOURCE_USERNAME", value = var.db_master_username },
         { name = "SPRING_JPA_DDL_AUTO",       value = var.spring_jpa_ddl_auto != "" ? var.spring_jpa_ddl_auto : (local.is_prod ? "validate" : "update") },
-        { name = "CALL_SERVICE_URL",          value = "http://call-service.${aws_service_discovery_private_dns_namespace.internal.name}:8081" },
+        { name = "CALL_SERVICE_URL",          value = "http://call-service.${local.service_discovery_namespace}:8081" },
         { name = "APP_BASE_URL",              value = var.domain_name != "" ? "https://${var.domain_name}" : "http://${aws_lb.main.dns_name}" },
         { name = "WEBSOCKET_URL",             value = var.domain_name != "" ? "wss://${var.domain_name}/ws" : "ws://${aws_lb.main.dns_name}/ws" },
         { name = "AWS_REGION",                value = var.aws_region },
@@ -186,7 +186,7 @@ resource "aws_ecs_service" "core_service" {
   }
 
   service_registries {
-    registry_arn = aws_service_discovery_service.core_service.arn
+    registry_arn = local.core_service_sd_arn
   }
 
   depends_on = [
@@ -224,7 +224,7 @@ resource "aws_ecs_task_definition" "call_service" {
 
       environment = [
         { name = "PORT",                            value = "8081" },
-        { name = "CORE_SERVICE_URL",                value = "http://core-service.${aws_service_discovery_private_dns_namespace.internal.name}:8080" },
+        { name = "CORE_SERVICE_URL",                value = "http://core-service.${local.service_discovery_namespace}:8080" },
         { name = "LIVEKIT_URL",                     value = var.livekit_url != "" ? var.livekit_url : (var.domain_name != "" ? "wss://media.${var.domain_name}" : "ws://${aws_eip.livekit.public_ip}:7880") },
         { name = "WS_PATH",                         value = "/ws" },
         { name = "ACTIVE_CALL_DISCONNECT_GRACE_MS", value = "30000" },
@@ -291,11 +291,10 @@ resource "aws_ecs_service" "call_service" {
   }
 
   service_registries {
-    registry_arn = aws_service_discovery_service.call_service.arn
+    registry_arn = local.call_service_sd_arn
   }
 
   depends_on = [
-    aws_instance.livekit,
     aws_db_instance.postgres,
     aws_iam_role_policy_attachment.ecs_execution_standard,
     aws_iam_role_policy_attachment.ecs_secrets_attach,

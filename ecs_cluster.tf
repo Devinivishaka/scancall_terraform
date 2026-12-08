@@ -39,8 +39,18 @@ resource "aws_cloudwatch_log_group" "ecs" {
 }
 
 # AWS Cloud Map Private DNS Namespace — microservice-to-microservice communication
-# Uses aws.no_tags so creation does not require servicediscovery:TagResource
+# Uses aws.no_tags so creation does not require servicediscovery:TagResource.
+# If existing_core_service_sd_arn & existing_call_service_sd_arn are provided,
+# Terraform skips managing Cloud Map (useful when servicediscovery:ListTagsForResource is restricted).
+locals {
+  use_existing_service_discovery = var.existing_core_service_sd_arn != "" && var.existing_call_service_sd_arn != ""
+  service_discovery_namespace    = local.use_existing_service_discovery ? "${var.project_name}-${var.environment}.local" : aws_service_discovery_private_dns_namespace.internal[0].name
+  core_service_sd_arn            = local.use_existing_service_discovery ? var.existing_core_service_sd_arn : aws_service_discovery_service.core_service[0].arn
+  call_service_sd_arn            = local.use_existing_service_discovery ? var.existing_call_service_sd_arn : aws_service_discovery_service.call_service[0].arn
+}
+
 resource "aws_service_discovery_private_dns_namespace" "internal" {
+  count       = local.use_existing_service_discovery ? 0 : 1
   provider    = aws.no_tags
   name        = "${var.project_name}-${var.environment}.local"
   description = "Private DNS for ScanCall ${var.environment} microservices"
@@ -49,12 +59,13 @@ resource "aws_service_discovery_private_dns_namespace" "internal" {
 
 # Service Discovery: core-service.scancall-<env>.local
 resource "aws_service_discovery_service" "core_service" {
+  count        = local.use_existing_service_discovery ? 0 : 1
   provider     = aws.no_tags
   name         = "core-service"
-  namespace_id = aws_service_discovery_private_dns_namespace.internal.id
+  namespace_id = aws_service_discovery_private_dns_namespace.internal[0].id
 
   dns_config {
-    namespace_id = aws_service_discovery_private_dns_namespace.internal.id
+    namespace_id = aws_service_discovery_private_dns_namespace.internal[0].id
 
     dns_records {
       ttl  = 10
@@ -71,12 +82,13 @@ resource "aws_service_discovery_service" "core_service" {
 
 # Service Discovery: call-service.scancall-<env>.local
 resource "aws_service_discovery_service" "call_service" {
+  count        = local.use_existing_service_discovery ? 0 : 1
   provider     = aws.no_tags
   name         = "call-service"
-  namespace_id = aws_service_discovery_private_dns_namespace.internal.id
+  namespace_id = aws_service_discovery_private_dns_namespace.internal[0].id
 
   dns_config {
-    namespace_id = aws_service_discovery_private_dns_namespace.internal.id
+    namespace_id = aws_service_discovery_private_dns_namespace.internal[0].id
 
     dns_records {
       ttl  = 10

@@ -95,7 +95,26 @@ variable "spring_jpa_ddl_auto" {
   default     = ""
 }
 
+# --- Cloud Map Service Discovery (Optional Pre-Created ARNs) ---
+variable "existing_core_service_sd_arn" {
+  description = "Optional pre-created AWS Cloud Map Service ARN for core-service (bypasses servicediscovery:ListTagsForResource)."
+  type        = string
+  default     = ""
+}
+
+variable "existing_call_service_sd_arn" {
+  description = "Optional pre-created AWS Cloud Map Service ARN for call-service (bypasses servicediscovery:ListTagsForResource)."
+  type        = string
+  default     = ""
+}
+
 # --- SSH Key & Compute (LiveKit EC2) ---
+variable "create_livekit_ec2" {
+  description = "Set to false if LiveKit EC2 instance & key pair are created/managed manually (keeps scancall-livekit-eip and scancall-livekit-sg)."
+  type        = bool
+  default     = true
+}
+
 variable "existing_key_pair_name" {
   description = "Optional pre-existing AWS EC2 Key Pair name (e.g. 'scancall-livekit-key-prod' created in EC2 Console). If set, skips ec2:ImportKeyPair."
   type        = string
