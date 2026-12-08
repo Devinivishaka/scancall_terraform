@@ -39,18 +39,17 @@ resource "aws_cloudwatch_log_group" "ecs" {
 }
 
 # AWS Cloud Map Private DNS Namespace — microservice-to-microservice communication
+# Uses aws.no_tags so creation does not require servicediscovery:TagResource
 resource "aws_service_discovery_private_dns_namespace" "internal" {
+  provider    = aws.no_tags
   name        = "${var.project_name}-${var.environment}.local"
   description = "Private DNS for ScanCall ${var.environment} microservices"
   vpc         = aws_vpc.main.id
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}.local"
-  }
 }
 
-# Service Discovery: core-service.scancall-dev.local
+# Service Discovery: core-service.scancall-<env>.local
 resource "aws_service_discovery_service" "core_service" {
+  provider     = aws.no_tags
   name         = "core-service"
   namespace_id = aws_service_discovery_private_dns_namespace.internal.id
 
@@ -68,14 +67,11 @@ resource "aws_service_discovery_service" "core_service" {
   health_check_custom_config {
     failure_threshold = 1
   }
-
-  tags = {
-    Name = "${var.project_name}-core-service-sd-${var.environment}"
-  }
 }
 
-# Service Discovery: call-service.scancall-dev.local
+# Service Discovery: call-service.scancall-<env>.local
 resource "aws_service_discovery_service" "call_service" {
+  provider     = aws.no_tags
   name         = "call-service"
   namespace_id = aws_service_discovery_private_dns_namespace.internal.id
 
@@ -93,17 +89,15 @@ resource "aws_service_discovery_service" "call_service" {
   health_check_custom_config {
     failure_threshold = 1
   }
-
-  tags = {
-    Name = "${var.project_name}-call-service-sd-${var.environment}"
-  }
 }
 
 # ---------------------------------------------------------------------------
 # IAM: ECS Task Execution Role — used by AWS to pull images & fetch secrets
+# Uses aws.no_tags so creation does not require iam:TagRole / iam:TagPolicy
 # ---------------------------------------------------------------------------
 resource "aws_iam_role" "ecs_execution_role" {
-  name = "${var.project_name}-ecs-exec-${var.environment}"
+  provider = aws.no_tags
+  name     = "${var.project_name}-ecs-exec-${var.environment}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -113,10 +107,6 @@ resource "aws_iam_role" "ecs_execution_role" {
       Principal = { Service = "ecs-tasks.amazonaws.com" }
     }]
   })
-
-  tags = {
-    Name = "${var.project_name}-ecs-exec-${var.environment}"
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_execution_standard" {
@@ -126,6 +116,7 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_standard" {
 
 # Allow ECS execution role to read both secrets
 resource "aws_iam_policy" "ecs_secrets_policy" {
+  provider    = aws.no_tags
   name        = "${var.project_name}-ecs-secrets-${var.environment}"
   description = "Allow ECS execution role to read Secrets Manager secrets"
 
@@ -140,10 +131,6 @@ resource "aws_iam_policy" "ecs_secrets_policy" {
       ]
     }]
   })
-
-  tags = {
-    Name = "${var.project_name}-ecs-secrets-${var.environment}"
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_secrets_attach" {
@@ -155,7 +142,8 @@ resource "aws_iam_role_policy_attachment" "ecs_secrets_attach" {
 # IAM: ECS Task Role — used by the running container application
 # ---------------------------------------------------------------------------
 resource "aws_iam_role" "ecs_task_role" {
-  name = "${var.project_name}-ecs-task-${var.environment}"
+  provider = aws.no_tags
+  name     = "${var.project_name}-ecs-task-${var.environment}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -165,14 +153,11 @@ resource "aws_iam_role" "ecs_task_role" {
       Principal = { Service = "ecs-tasks.amazonaws.com" }
     }]
   })
-
-  tags = {
-    Name = "${var.project_name}-ecs-task-${var.environment}"
-  }
 }
 
 # Allow containers to send emails via SES
 resource "aws_iam_policy" "ecs_task_policy" {
+  provider    = aws.no_tags
   name        = "${var.project_name}-ecs-task-policy-${var.environment}"
   description = "Allow ECS tasks to use SES for email delivery"
 
@@ -184,10 +169,6 @@ resource "aws_iam_policy" "ecs_task_policy" {
       Resource = "*"
     }]
   })
-
-  tags = {
-    Name = "${var.project_name}-ecs-task-policy-${var.environment}"
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_attach" {

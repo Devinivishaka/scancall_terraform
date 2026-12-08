@@ -96,6 +96,12 @@ variable "spring_jpa_ddl_auto" {
 }
 
 # --- SSH Key & Compute (LiveKit EC2) ---
+variable "existing_key_pair_name" {
+  description = "Optional pre-existing AWS EC2 Key Pair name (e.g. 'scancall-livekit-key-prod' created in EC2 Console). If set, skips ec2:ImportKeyPair."
+  type        = string
+  default     = ""
+}
+
 variable "ssh_public_key" {
   description = "Optional SSH public key for the LiveKit EC2 instance. Leave empty to auto-generate."
   type        = string

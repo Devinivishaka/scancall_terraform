@@ -44,6 +44,12 @@ provider "aws" {
   }
 }
 
+# Untagged provider alias for resources where IAM/ServiceDiscovery Tag* actions are restricted
+provider "aws" {
+  alias  = "no_tags"
+  region = var.aws_region
+}
+
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 data "aws_availability_zones" "available" {

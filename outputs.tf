@@ -61,7 +61,7 @@ output "livekit_ssh_command" {
 
 output "livekit_private_key_file" {
   description = "Path to the generated SSH private key file (auto-generated only)"
-  value       = var.ssh_public_key == "" ? "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem" : "User-supplied key — no file saved"
+  value       = var.existing_key_pair_name != "" ? "Using pre-existing AWS Key Pair: ${var.existing_key_pair_name}" : (var.ssh_public_key == "" ? "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem" : "User-supplied key — no file saved")
   sensitive   = true
 }
 

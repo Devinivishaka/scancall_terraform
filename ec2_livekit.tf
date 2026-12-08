@@ -1,19 +1,20 @@
-# Generate SSH Key Pair if not supplied
+# Generate SSH Key Pair only if neither existing_key_pair_name nor ssh_public_key is supplied
 resource "tls_private_key" "ec2" {
-  count     = var.ssh_public_key == "" ? 1 : 0
+  count     = var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
   algorithm = "RSA"
   rsa_bits  = 4096
 }
 
 # Save the generated private key locally as an environment-scoped .pem file
 resource "local_sensitive_file" "private_key" {
-  count           = var.ssh_public_key == "" ? 1 : 0
+  count           = var.existing_key_pair_name == "" && var.ssh_public_key == "" ? 1 : 0
   content         = tls_private_key.ec2[0].private_key_pem
   filename        = "${path.module}/${var.project_name}-livekit-key-${var.environment}.pem"
   file_permission = "0600"
 }
 
 resource "aws_key_pair" "livekit" {
+  count      = var.existing_key_pair_name == "" ? 1 : 0
   key_name   = "${var.project_name}-livekit-key-${var.environment}"
   public_key = var.ssh_public_key != "" ? var.ssh_public_key : tls_private_key.ec2[0].public_key_openssh
 
@@ -51,7 +52,7 @@ resource "aws_instance" "livekit" {
   instance_type               = var.livekit_instance_type != "" ? var.livekit_instance_type : local.livekit_instance_type[var.environment]
   subnet_id                   = aws_subnet.public[0].id
   vpc_security_group_ids      = [aws_security_group.livekit.id]
-  key_name                    = aws_key_pair.livekit.key_name
+  key_name                    = var.existing_key_pair_name != "" ? var.existing_key_pair_name : aws_key_pair.livekit[0].key_name
   associate_public_ip_address = true
 
   root_block_device {

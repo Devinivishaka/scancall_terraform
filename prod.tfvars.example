@@ -36,7 +36,9 @@ db_multi_az        = false # Set true if Multi-AZ RDS standby is approved
 spring_jpa_ddl_auto = "update"
 
 # ---- SSH Key & Compute (LiveKit EC2) ----
-# Leave empty to auto-generate scancall-livekit-key-prod.pem, or paste an existing public key
+# If ec2:ImportKeyPair is restricted, create 'scancall-livekit-key-prod' in EC2 Console
+# and set existing_key_pair_name below (skips ec2:ImportKeyPair).
+# existing_key_pair_name  = "scancall-livekit-key-prod"
 ssh_public_key            = ""
 # Restrict SSH (port 22) to trusted admin/office CIDR(s) before production launch:
 livekit_ssh_allowed_cidrs = ["0.0.0.0/0"] # TODO: Replace with ["<ADMIN_IP>/32"]
